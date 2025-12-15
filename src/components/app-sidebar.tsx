@@ -25,7 +25,7 @@ const data = {
   navMain: [
     {
       title: "Home",
-      url: "/dashbord/",
+      url: "/dashbord",
       icon: Home,
       isActive: true,
     },
@@ -60,17 +60,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarHeader>
         <div className="h-20 flex items-center justify-center">
           {open ? (
-            <img
-              src={logo}
-              alt="logo"
-              className="w-30"
-            />
+            <img src={logo} alt="logo" className="w-30" />
           ) : (
-            <img
-              src={logo_witout_text}
-              alt="logo"
-              className="w-10"
-            />
+            <img src={logo_witout_text} alt="logo" className="w-10" />
           )}
         </div>
       </SidebarHeader>
