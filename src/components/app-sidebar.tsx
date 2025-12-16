@@ -25,28 +25,27 @@ const data = {
   navMain: [
     {
       title: "Home",
-      url: "/dashbord",
+      url: "/dashboard",
       icon: Home,
-      isActive: true,
     },
     {
       title: "Professor",
-      url: "/dashbord/professors",
+      url: "/dashboard/professors",
       icon: User,
     },
     {
       title: "Courses",
-      url: "/dashbord/courses",
+      url: "/dashboard/courses",
       icon: BookOpen,
     },
     {
       title: "Fields",
-      url: "/dashbord/fields",
+      url: "/dashboard/fields",
       icon: Network,
     },
     {
       title: "Rooms",
-      url: "/dashbord/rooms",
+      url: "/dashboard/rooms",
       icon: LandPlot,
     },
   ],

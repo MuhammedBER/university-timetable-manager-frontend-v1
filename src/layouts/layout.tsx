@@ -31,7 +31,10 @@ export default function Layout() {
             />
             <Breadcrumb>
               <BreadcrumbList>
-                <BreadcrumbSeparator className="hidden md:block" />
+                <BreadcrumbItem>
+                  <BreadcrumbLink href="/dashboard">Dashboard</BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
                 <BreadcrumbItem>
                   <BreadcrumbPage>{titlePage}</BreadcrumbPage>
                 </BreadcrumbItem>
