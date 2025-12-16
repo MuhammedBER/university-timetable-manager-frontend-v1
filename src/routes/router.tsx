@@ -1,10 +1,11 @@
 import { createBrowserRouter } from "react-router-dom";
 import Layout from "@/layouts/layout";
-import HomePage from "@/dashbord/home-page";
-import ProfessorsPage from "@/dashbord/professors-page";
-import CoursesPage from "@/dashbord/courses-page";
-import FieldsPage from "@/dashbord/fields-page";
-import RoomsPage from "@/dashbord/rooms-page";
+import HomePage from "@/pages/dashbord/home-page";
+import ProfessorsPage from "@/pages/dashbord/professors-page";
+import CoursesPage from "@/pages/dashbord/courses-page";
+import FieldsPage from "@/pages/dashbord/fields-page";
+import RoomsPage from "@/pages/dashbord/rooms-page";
+import LoginPage from "@/pages/login-page";
 
 export const router = createBrowserRouter([
   {
@@ -18,4 +19,8 @@ export const router = createBrowserRouter([
       { path: "rooms", element: <RoomsPage /> },
     ],
   },
+  {
+    path: "login",
+    element: <LoginPage/>
+  }
 ]);
