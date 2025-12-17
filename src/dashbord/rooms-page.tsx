@@ -1,4 +1,3 @@
-// src/dashbord/rooms-page.tsx
 import React, { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import type { ColumnDef } from "@tanstack/react-table";
@@ -9,10 +8,10 @@ import { CrudDataTable } from "@/components/reusable/CrudDataTable";
 import { CrudModal } from "@/components/reusable/CrudModal";
 import type { FormFieldConfig } from "@/components/reusable/CrudModal";
 
-// Zod validation schema for the Room form
 const roomSchema = z.object({
-  name: z.string().min(1, "Name is required"),
-  capacity: z.number().min(1, "Capacity must be at least 1"),
+  num: z.number().min(1, "Room number is required"),
+  room_type: z.string().min(1, "Room type is required"),
+  user_id: z.number().min(1, "User ID is required"),
 });
 
 export default function RoomsPage() {
@@ -29,13 +28,11 @@ export default function RoomsPage() {
   }, [changeBreadCrumb]);
 
   const fetchRooms = async () => {
-    // TODO: Implement fetching rooms from the API and updating the state
     try {
-      const roomsData = await getRooms();
-      setRooms(roomsData);
+      const data = await getRooms();
+      setRooms(data);
     } catch (error) {
       console.error("Failed to fetch rooms:", error);
-      // Here you might want to show an error to the user
     }
   };
 
@@ -50,12 +47,10 @@ export default function RoomsPage() {
   };
 
   const handleDelete = async (room: RoomRead) => {
-    if (
-      window.confirm(`Are you sure you want to delete room "${room.name}"?`)
-    ) {
+    if (window.confirm(`Delete room ${room.num} (${room.room_type})?`)) {
       try {
         await deleteRoom(room.id);
-        fetchRooms(); // Refetch rooms to update the list
+        fetchRooms();
       } catch (error) {
         console.error("Failed to delete room:", error);
       }
@@ -69,7 +64,7 @@ export default function RoomsPage() {
       } else {
         await createRoom(data as RoomCreate);
       }
-      fetchRooms(); // Refetch rooms to update the list
+      fetchRooms();
       setIsModalOpen(false);
     } catch (error) {
       console.error("Failed to save room:", error);
@@ -78,18 +73,26 @@ export default function RoomsPage() {
 
   const columns: ColumnDef<RoomRead>[] = [
     {
-      accessorKey: "name",
-      header: "Name",
+      id: "num",
+      accessorKey: "num",
+      header: "Room Number",
     },
     {
-      accessorKey: "capacity",
-      header: "Capacity",
+      id: "type",
+      accessorKey: "room_type",
+      header: "Type",
+    },
+    {
+      id: "user_id",
+      accessorKey: "user_id",
+      header: "User ID",
     },
   ];
 
   const formFields: FormFieldConfig[] = [
-    { name: "name", label: "Name", type: "text" },
-    { name: "capacity", label: "Capacity", type: "number" },
+    { name: "num", label: "Room Number", type: "number" },
+    { name: "room_type", label: "Room Type", type: "text" },
+    { name: "user_id", label: "User ID", type: "number" },
   ];
 
   return (
@@ -97,7 +100,7 @@ export default function RoomsPage() {
       <CrudDataTable
         columns={columns}
         data={rooms}
-        searchKey="name"
+        searchKey="num"
         onAdd={handleAdd}
         onEdit={handleEdit}
         onDelete={handleDelete}

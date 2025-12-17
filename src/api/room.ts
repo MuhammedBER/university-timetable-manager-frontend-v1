@@ -1,29 +1,28 @@
 // src/api/room.ts
 
-import axiosInstance from '../axios/axios';
+import axiosInstance from "../axios/axios";
 
 // --- Interfaces based on FastAPI Room schemas ---
 export interface RoomCreate {
-  name: string;
-  capacity: number;
-  // Add other fields if present in your FastAPI RoomCreate schema
+  num: number;
+  room_type: string;
+  user_id: number;
 }
 
 export interface RoomUpdate {
-  name?: string;
-  capacity?: number;
-  // Add other fields if present in your FastAPI RoomUpdate schema
+  num?: number;
+  room_type?: string;
 }
 
 export interface RoomRead {
   id: number;
-  name: string;
-  capacity: number;
-  // Add other fields if present in your FastAPI RoomRead schema
+  num: number;
+  room_type: string;
+  user_id: number;
 }
 
 // --- API Methods ---
-const ROOMS_BASE_URL = '/rooms';
+const ROOMS_BASE_URL = "api/rooms";
 
 export const createRoom = async (roomData: RoomCreate): Promise<RoomRead> => {
   const response = await axiosInstance.post<RoomRead>(ROOMS_BASE_URL, roomData);
@@ -31,7 +30,9 @@ export const createRoom = async (roomData: RoomCreate): Promise<RoomRead> => {
 };
 
 export const getRoom = async (roomId: number): Promise<RoomRead> => {
-  const response = await axiosInstance.get<RoomRead>(`${ROOMS_BASE_URL}/${roomId}`);
+  const response = await axiosInstance.get<RoomRead>(
+    `${ROOMS_BASE_URL}/${roomId}`
+  );
   return response.data;
 };
 
@@ -40,12 +41,22 @@ export const getRooms = async (): Promise<RoomRead[]> => {
   return response.data;
 };
 
-export const updateRoom = async (roomId: number, roomData: RoomUpdate): Promise<RoomRead> => {
-  const response = await axiosInstance.patch<RoomRead>(`${ROOMS_BASE_URL}/${roomId}`, roomData);
+export const updateRoom = async (
+  roomId: number,
+  roomData: RoomUpdate
+): Promise<RoomRead> => {
+  const response = await axiosInstance.patch<RoomRead>(
+    `${ROOMS_BASE_URL}/${roomId}`,
+    roomData
+  );
   return response.data;
 };
 
-export const deleteRoom = async (roomId: number): Promise<{ message: string }> => {
-  const response = await axiosInstance.delete<{ message: string }>(`${ROOMS_BASE_URL}/${roomId}`);
+export const deleteRoom = async (
+  roomId: number
+): Promise<{ message: string }> => {
+  const response = await axiosInstance.delete<{ message: string }>(
+    `${ROOMS_BASE_URL}/${roomId}`
+  );
   return response.data;
 };

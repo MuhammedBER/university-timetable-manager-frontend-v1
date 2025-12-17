@@ -20,12 +20,27 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { X } from "lucide-react";
 import React from "react";
+
+export interface SelectOption {
+  value: number;
+  label: string;
+}
 
 export interface FormFieldConfig {
   name: string;
   label: string;
-  type: "text" | "number" | "password"; // Add more types as needed
+  type: "text" | "number" | "password" | "multi-select" | "select";
+  options?: SelectOption[];
 }
 
 interface CrudModalProps<T extends z.ZodType<any, any>> {
@@ -64,6 +79,164 @@ export function CrudModal<T extends z.ZodType<any, any>>({
     onSave(data);
   };
 
+  const renderField = (field: FormFieldConfig) => {
+    if (field.type === "multi-select" && field.options) {
+      return (
+        <FormField
+          key={field.name}
+          control={form.control}
+          name={field.name as Path<FormValues>}
+          render={({ field: formField }) => {
+            const selectedValues = (formField.value as number[]) || [];
+
+            const handleSelect = (value: string) => {
+              const numValue = Number(value);
+              if (!selectedValues.includes(numValue)) {
+                formField.onChange([...selectedValues, numValue]);
+              }
+            };
+
+            const handleRemove = (valueToRemove: number) => {
+              formField.onChange(
+                selectedValues.filter((v: number) => v !== valueToRemove)
+              );
+            };
+
+            return (
+              <FormItem>
+                <FormLabel>{field.label}</FormLabel>
+                <FormControl>
+                  <div className="space-y-2">
+                    <Select onValueChange={handleSelect}>
+                      <SelectTrigger>
+                        <SelectValue
+                          placeholder={
+                            selectedValues.length === 0
+                              ? "No professors selected"
+                              : `${selectedValues.length} professor(s) selected`
+                          }
+                        />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {field.options
+                          ?.filter((opt) => !selectedValues.includes(opt.value))
+                          .map((option) => (
+                            <SelectItem
+                              key={option.value}
+                              value={option.value.toString()}
+                            >
+                              {option.label}
+                            </SelectItem>
+                          ))}
+                        {field.options?.filter(
+                          (opt) => !selectedValues.includes(opt.value)
+                        ).length === 0 && (
+                          <div className="px-2 py-1.5 text-sm text-muted-foreground">
+                            All professors selected
+                          </div>
+                        )}
+                      </SelectContent>
+                    </Select>
+                    {selectedValues.length > 0 && (
+                      <div className="flex flex-wrap gap-2">
+                        {selectedValues.map((value: number) => {
+                          const option = field.options?.find(
+                            (opt) => opt.value === value
+                          );
+                          return (
+                            <Badge
+                              key={value}
+                              variant="secondary"
+                              className="gap-1"
+                            >
+                              {option?.label || value}
+                              <X
+                                className="h-3 w-3 cursor-pointer"
+                                onClick={() => handleRemove(value)}
+                              />
+                            </Badge>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            );
+          }}
+        />
+      );
+    }
+
+    if (field.type === "select" && field.options) {
+      return (
+        <FormField
+          key={field.name}
+          control={form.control}
+          name={field.name as Path<FormValues>}
+          render={({ field: formField }) => (
+            <FormItem>
+              <FormLabel>{field.label}</FormLabel>
+              <Select
+                onValueChange={(value) => {
+                  const numValue = Number(value);
+                  formField.onChange(isNaN(numValue) ? value : numValue);
+                }}
+                value={formField.value?.toString() || ""}
+              >
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select an option" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {field.options?.map((option) => (
+                    <SelectItem
+                      key={option.value}
+                      value={option.value.toString()}
+                    >
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      );
+    }
+
+    return (
+      <FormField
+        key={field.name}
+        control={form.control}
+        name={field.name as Path<FormValues>}
+        render={({ field: formField }) => (
+          <FormItem>
+            <FormLabel>{field.label}</FormLabel>
+            <FormControl>
+              <Input
+                type={field.type}
+                {...formField}
+                value={formField.value ?? ""}
+                onChange={(e) => {
+                  const value =
+                    field.type === "number"
+                      ? Number(e.target.value)
+                      : e.target.value;
+                  formField.onChange(value);
+                }}
+              />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+    );
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[425px]">
@@ -72,33 +245,7 @@ export function CrudModal<T extends z.ZodType<any, any>>({
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            {formFields.map((field) => (
-              <FormField
-                key={field.name}
-                control={form.control}
-                name={field.name as Path<FormValues>}
-                render={({ field: formField }) => (
-                  <FormItem>
-                    <FormLabel>{field.label}</FormLabel>
-                    <FormControl>
-                      <Input
-                        type={field.type}
-                        {...formField}
-                        value={formField.value ?? ""}
-                        onChange={(e) => {
-                          const value =
-                            field.type === "number"
-                              ? Number(e.target.value)
-                              : e.target.value;
-                          formField.onChange(value);
-                        }}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            ))}
+            {formFields.map((field) => renderField(field))}
             <DialogFooter>
               <Button type="button" variant="outline" onClick={onClose}>
                 Cancel

@@ -1,15 +1,218 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
+import type { ColumnDef } from "@tanstack/react-table";
+import { z } from "zod";
+import {
+  getCourses,
+  createCourse,
+  updateCourse,
+  deleteCourse,
+} from "@/api/course";
+import type { CourseRead, CourseCreate, CourseUpdate } from "@/api/course";
+import { getProfessors } from "@/api/professor";
+import type { ProfessorRead } from "@/api/professor";
+import { CrudDataTable } from "@/components/reusable/CrudDataTable";
+import { CrudModal } from "@/components/reusable/CrudModal";
+import type {
+  FormFieldConfig,
+  SelectOption,
+} from "@/components/reusable/CrudModal";
 
+const courseSchema = z.object({
+  name: z.string().min(1, "Course name is required"),
+  user_id: z.coerce.number().min(1, "User ID is required"),
+  professor_ids: z.array(z.coerce.number()).optional().default([]),
+  td_hours: z.coerce.number().min(0, "TD hours must be positive"),
+  tp_hours: z.coerce.number().min(0, "TP hours must be positive"),
+  cour_hours: z.coerce.number().min(0, "Cour hours must be positive"), // <-- UPDATED in schema
+});
 
-
-export default function CoursesPage() {
-
+function CoursesPage() {
   const { changeBreadCrumb } = useOutletContext<any>();
+  const [courses, setCourses] = useState<CourseRead[]>([]);
+  const [professors, setProfessors] = useState<ProfessorRead[]>([]);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingCourse, setEditingCourse] = useState<CourseRead | undefined>(
+    undefined
+  );
 
-  useEffect(()=>{
+  useEffect(() => {
     changeBreadCrumb("Courses");
-  },[])
-  
-  return <div>Hello Courses</div>;
+    fetchCourses();
+    fetchProfessors();
+  }, [changeBreadCrumb]);
+
+  const fetchCourses = async () => {
+    try {
+      const data = await getCourses();
+      console.log("Fetched courses:", data);
+      setCourses(data);
+    } catch (error) {
+      console.error("Failed to fetch courses:", error);
+      //alert("Failed to fetch courses. Check console for details.");
+    }
+  };
+
+  const fetchProfessors = async () => {
+    try {
+      const data = await getProfessors();
+      console.log("Fetched professors:", data);
+      setProfessors(data);
+    } catch (error) {
+      console.error("Failed to fetch professors:", error);
+      alert("Failed to fetch professors. Check console for details.");
+    }
+  };
+
+  const handleAdd = () => {
+    setEditingCourse(undefined);
+    setIsModalOpen(true);
+  };
+
+  const handleEdit = (course: CourseRead) => {
+    // Extract hours from enrollments
+    const tdEnrollment = course.enrollments?.find((e) => e.id_type === 1);
+    const tpEnrollment = course.enrollments?.find((e) => e.id_type === 2);
+    const courEnrollment = course.enrollments?.find((e) => e.id_type === 3); // <-- Used to find enrollment
+
+    // Format the course data to include professor_ids and hours for the form
+    const formattedCourse = {
+      ...course,
+      professor_ids: course.professors.map((p) => p.id),
+      td_hours: tdEnrollment?.nbr_hour || 0,
+      tp_hours: tpEnrollment?.nbr_hour || 0,
+      cour_hours: courEnrollment?.nbr_hour || 0, // <-- UPDATED in formattedCourse
+    };
+    setEditingCourse(formattedCourse as any);
+    setIsModalOpen(true);
+  };
+
+  const handleDelete = async (course: CourseRead) => {
+    if (window.confirm(`Delete course "${course.name}"?`)) {
+      try {
+        await deleteCourse(course.id);
+        fetchCourses();
+      } catch (error: any) {
+        console.error("Failed to delete course:", error);
+        alert(
+          `Failed to delete course: ${
+            error.response?.data?.detail || error.message
+          }`
+        );
+      }
+    }
+  };
+
+  const handleSave = async (data: CourseCreate | CourseUpdate) => {
+    try {
+      console.log("Saving course data:", data);
+
+      if (editingCourse) {
+        const result = await updateCourse(editingCourse.id, data);
+        console.log("Update result:", result);
+      } else {
+        const result = await createCourse(data as CourseCreate);
+        console.log("Create result:", result);
+      }
+
+      fetchCourses();
+      setIsModalOpen(false);
+    } catch (error: any) {
+      console.error("Failed to save course:", error);
+      console.error("Error response:", error.response?.data);
+      alert(
+        `Failed to save course: ${
+          error.response?.data?.detail || error.message
+        }`
+      );
+    }
+  };
+
+  const columns: ColumnDef<CourseRead>[] = [
+    {
+      id: "name",
+      accessorKey: "name",
+      header: "Course Name",
+    },
+    {
+      id: "professors",
+      accessorFn: (row) =>
+        row.professors && row.professors.length > 0
+          ? row.professors
+              .map((p) => `${p.first_name} ${p.last_name}`)
+              .join(", ")
+          : "No professors",
+      header: "Professors",
+    },
+    {
+      id: "td_hours",
+      accessorFn: (row) => {
+        const td = row.enrollments?.find((e) => e.id_type === 1);
+        return td?.nbr_hour || 0;
+      },
+      header: "TD Hours",
+    },
+    {
+      id: "tp_hours",
+      accessorFn: (row) => {
+        const tp = row.enrollments?.find((e) => e.id_type === 2);
+        return tp?.nbr_hour || 0;
+      },
+      header: "TP Hours",
+    },
+    {
+      id: "cour_hours", // <-- UPDATED in column definition
+      accessorFn: (row) => {
+        const cour = row.enrollments?.find((e) => e.id_type === 3);
+        return cour?.nbr_hour || 0;
+      },
+      header: "Cours Hours",
+    },
+    {
+      id: "user_id",
+      accessorKey: "user_id",
+      header: "User ID",
+    },
+  ];
+
+  const formFields: FormFieldConfig[] = [
+    { name: "name", label: "Course Name", type: "text" },
+    { name: "user_id", label: "User ID", type: "number" },
+    {
+      name: "professor_ids",
+      label: "Professors (Optional)",
+      type: "multi-select",
+      options: professors.map((prof) => ({
+        value: prof.id,
+        label: `${prof.first_name} ${prof.last_name}`,
+      })),
+    },
+    { name: "td_hours", label: "TD Hours", type: "number" },
+    { name: "tp_hours", label: "TP Hours", type: "number" },
+    { name: "cour_hours", label: "Cour Hours", type: "number" }, // <-- UPDATED in formFields
+  ];
+
+  return (
+    <div>
+      <CrudDataTable
+        columns={columns}
+        data={courses}
+        searchKey="name"
+        onAdd={handleAdd}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
+      />
+      <CrudModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onSave={handleSave}
+        title={editingCourse ? "Edit Course" : "Add Course"}
+        formFields={formFields}
+        validationSchema={courseSchema}
+        defaultValues={editingCourse}
+      />
+    </div>
+  );
 }
+
+export default CoursesPage;
