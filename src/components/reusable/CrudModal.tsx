@@ -40,7 +40,7 @@ export interface FormFieldConfig {
   name: string;
   label: string;
   type: "text" | "number" | "password" | "multi-select" | "select";
-  options?: SelectOption[];
+  options?: SelectOption[]; // Only used for select and multi-select types
 }
 
 interface CrudModalProps<T extends z.ZodType<any, any>> {
@@ -80,6 +80,7 @@ export function CrudModal<T extends z.ZodType<any, any>>({
   };
 
   const renderField = (field: FormFieldConfig) => {
+    // Multi-select field (for arrays of IDs)
     if (field.type === "multi-select" && field.options) {
       return (
         <FormField
@@ -112,8 +113,8 @@ export function CrudModal<T extends z.ZodType<any, any>>({
                         <SelectValue
                           placeholder={
                             selectedValues.length === 0
-                              ? "No professors selected"
-                              : `${selectedValues.length} professor(s) selected`
+                              ? `No ${field.label.toLowerCase()} selected`
+                              : `${selectedValues.length} selected`
                           }
                         />
                       </SelectTrigger>
@@ -132,7 +133,7 @@ export function CrudModal<T extends z.ZodType<any, any>>({
                           (opt) => !selectedValues.includes(opt.value)
                         ).length === 0 && (
                           <div className="px-2 py-1.5 text-sm text-muted-foreground">
-                            All professors selected
+                            All items selected
                           </div>
                         )}
                       </SelectContent>
@@ -169,6 +170,7 @@ export function CrudModal<T extends z.ZodType<any, any>>({
       );
     }
 
+    // Single select field (for single ID selection)
     if (field.type === "select" && field.options) {
       return (
         <FormField
@@ -179,11 +181,8 @@ export function CrudModal<T extends z.ZodType<any, any>>({
             <FormItem>
               <FormLabel>{field.label}</FormLabel>
               <Select
-                onValueChange={(value) => {
-                  const numValue = Number(value);
-                  formField.onChange(isNaN(numValue) ? value : numValue);
-                }}
-                value={formField.value?.toString() || ""}
+                onValueChange={(value) => formField.onChange(Number(value))}
+                value={formField.value?.toString()}
               >
                 <FormControl>
                   <SelectTrigger>
@@ -208,6 +207,7 @@ export function CrudModal<T extends z.ZodType<any, any>>({
       );
     }
 
+    // Standard input fields (text, number, password)
     return (
       <FormField
         key={field.name}

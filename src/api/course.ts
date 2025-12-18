@@ -11,9 +11,13 @@ export interface ProfessorSimple {
 }
 
 export interface EnrollmentRead {
-  id_type: number;
-  id_course: number;
-  nbr_hour: number;
+  // FIX 1: Use 'type_id' instead of 'id_type'
+  type_id: number;
+  // FIX 2: Use 'course_id' instead of 'id_course'
+  course_id: number;
+  // FIX 3: Use 'nbr_hours' (plural) instead of 'nbr_hour'
+  nbr_hours: number;
+
   courses?: CourseSimple[];
   types?: TypeSimple[];
 }
@@ -32,17 +36,19 @@ export interface CourseCreate {
   name: string;
   user_id: number;
   professor_ids?: number[];
+  // Keep the hour fields here as they are used for input, not reading nested data
   td_hours: number;
   tp_hours: number;
-  cour_hours: number; // <-- UPDATED to cour_hours
+  cours_hours: number;
 }
 
 export interface CourseUpdate {
   name?: string;
   professor_ids?: number[];
+  // Keep the hour fields here as they are used for input
   td_hours?: number;
   tp_hours?: number;
-  cour_hours?: number; // <-- UPDATED to cour_hours
+  cours_hours?: number;
 }
 
 export interface CourseRead {
@@ -50,10 +56,11 @@ export interface CourseRead {
   name: string;
   user_id: number;
   professors: ProfessorSimple[];
+  // The 'enrollments' array will now contain the corrected EnrollmentRead objects
   enrollments: EnrollmentRead[];
 }
 
-// --- API Methods ---
+// --- API Methods (Rest of the file remains unchanged) ---
 const COURSES_BASE_URL = "/courses";
 
 export const createCourse = async (

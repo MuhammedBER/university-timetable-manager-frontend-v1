@@ -24,7 +24,7 @@ const courseSchema = z.object({
   professor_ids: z.array(z.coerce.number()).optional().default([]),
   td_hours: z.coerce.number().min(0, "TD hours must be positive"),
   tp_hours: z.coerce.number().min(0, "TP hours must be positive"),
-  cour_hours: z.coerce.number().min(0, "Cour hours must be positive"), // <-- UPDATED in schema
+  cours_hours: z.coerce.number().min(0, "Cours hours must be positive"),
 });
 
 function CoursesPage() {
@@ -49,7 +49,7 @@ function CoursesPage() {
       setCourses(data);
     } catch (error) {
       console.error("Failed to fetch courses:", error);
-      //alert("Failed to fetch courses. Check console for details.");
+      alert("Failed to fetch courses. Check console for details.");
     }
   };
 
@@ -65,23 +65,34 @@ function CoursesPage() {
   };
 
   const handleAdd = () => {
-    setEditingCourse(undefined);
+    // FIX: Instead of undefined, set a clean, empty object structure
+    // This forces the CrudModal to reset its internal form state, preventing data carry-over.
+    setEditingCourse({
+      name: "",
+      user_id: 0,
+      professors: [], // Required for CourseRead type
+      enrollments: [], // Required for CourseRead type
+      professor_ids: [],
+      td_hours: 0,
+      tp_hours: 0,
+      cours_hours: 0,
+    } as any);
     setIsModalOpen(true);
   };
 
   const handleEdit = (course: CourseRead) => {
     // Extract hours from enrollments
-    const tdEnrollment = course.enrollments?.find((e) => e.id_type === 1);
-    const tpEnrollment = course.enrollments?.find((e) => e.id_type === 2);
-    const courEnrollment = course.enrollments?.find((e) => e.id_type === 3); // <-- Used to find enrollment
+    const tdEnrollment = course.enrollments?.find((e) => e.type_id === 1);
+    const tpEnrollment = course.enrollments?.find((e) => e.type_id === 2);
+    const coursEnrollment = course.enrollments?.find((e) => e.type_id === 3);
 
     // Format the course data to include professor_ids and hours for the form
     const formattedCourse = {
       ...course,
       professor_ids: course.professors.map((p) => p.id),
-      td_hours: tdEnrollment?.nbr_hour || 0,
-      tp_hours: tpEnrollment?.nbr_hour || 0,
-      cour_hours: courEnrollment?.nbr_hour || 0, // <-- UPDATED in formattedCourse
+      td_hours: tdEnrollment?.nbr_hours || 0,
+      tp_hours: tpEnrollment?.nbr_hours || 0,
+      cours_hours: coursEnrollment?.nbr_hours || 0,
     };
     setEditingCourse(formattedCourse as any);
     setIsModalOpen(true);
@@ -107,10 +118,12 @@ function CoursesPage() {
     try {
       console.log("Saving course data:", data);
 
-      if (editingCourse) {
+      if (editingCourse && editingCourse.id) {
+        // Check for ID to confirm it's an existing record
         const result = await updateCourse(editingCourse.id, data);
         console.log("Update result:", result);
       } else {
+        // This handles the new course creation
         const result = await createCourse(data as CourseCreate);
         console.log("Create result:", result);
       }
@@ -147,24 +160,24 @@ function CoursesPage() {
     {
       id: "td_hours",
       accessorFn: (row) => {
-        const td = row.enrollments?.find((e) => e.id_type === 1);
-        return td?.nbr_hour || 0;
+        const td = row.enrollments?.find((e) => e.type_id === 1);
+        return td?.nbr_hours || 0;
       },
       header: "TD Hours",
     },
     {
       id: "tp_hours",
       accessorFn: (row) => {
-        const tp = row.enrollments?.find((e) => e.id_type === 2);
-        return tp?.nbr_hour || 0;
+        const tp = row.enrollments?.find((e) => e.type_id === 2);
+        return tp?.nbr_hours || 0;
       },
       header: "TP Hours",
     },
     {
-      id: "cour_hours", // <-- UPDATED in column definition
+      id: "cours_hours",
       accessorFn: (row) => {
-        const cour = row.enrollments?.find((e) => e.id_type === 3);
-        return cour?.nbr_hour || 0;
+        const cours = row.enrollments?.find((e) => e.type_id === 3);
+        return cours?.nbr_hours || 0;
       },
       header: "Cours Hours",
     },
@@ -189,7 +202,7 @@ function CoursesPage() {
     },
     { name: "td_hours", label: "TD Hours", type: "number" },
     { name: "tp_hours", label: "TP Hours", type: "number" },
-    { name: "cour_hours", label: "Cour Hours", type: "number" }, // <-- UPDATED in formFields
+    { name: "cours_hours", label: "Cours Hours", type: "number" },
   ];
 
   return (
@@ -204,11 +217,16 @@ function CoursesPage() {
       />
       <CrudModal
         isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        onClose={() => {
+          setIsModalOpen(false);
+          // OPTIONAL: Clear the editing course on close for safety
+          setEditingCourse(undefined);
+        }}
         onSave={handleSave}
-        title={editingCourse ? "Edit Course" : "Add Course"}
+        title={editingCourse && editingCourse.id ? "Edit Course" : "Add Course"}
         formFields={formFields}
         validationSchema={courseSchema}
+        // If editingCourse is the empty object structure, it's treated as a new record
         defaultValues={editingCourse}
       />
     </div>
