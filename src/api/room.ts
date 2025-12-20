@@ -6,7 +6,6 @@ import axiosInstance from "../axios/axios";
 export interface RoomCreate {
   num: number;
   room_type: string;
-  user_id: number;
 }
 
 export interface RoomUpdate {
@@ -18,7 +17,6 @@ export interface RoomRead {
   id: number;
   num: number;
   room_type: string;
-  user_id: number;
 }
 
 // --- API Methods ---

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { BookOpen, Home, User, Network, LandPlot } from "lucide-react";
+import { BookOpen, Home, User, Network, LandPlot, Calendar } from "lucide-react";
 
 import { NavMain } from "@/components/nav-main";
 import { NavUser } from "@/components/nav-user";
@@ -17,32 +17,37 @@ import logo from "@/assets/logo2.png";
 import logo_witout_text from "@/assets/logo-witout-text.png";
 
 const data = [
-    {
-      title: "Home",
-      url: "/dashboard",
-      icon: Home,
-    },
-    {
-      title: "Professor",
-      url: "/dashboard/professors",
-      icon: User,
-    },
-    {
-      title: "Courses",
-      url: "/dashboard/courses",
-      icon: BookOpen,
-    },
-    {
-      title: "Fields",
-      url: "/dashboard/fields",
-      icon: Network,
-    },
-    {
-      title: "Rooms",
-      url: "/dashboard/rooms",
-      icon: LandPlot,
-    },
-  ];
+  {
+    title: "Home",
+    url: "/dashboard",
+    icon: Home,
+  },
+  {
+    title: "Professor",
+    url: "/dashboard/professors",
+    icon: User,
+  },
+  {
+    title: "Courses",
+    url: "/dashboard/courses",
+    icon: BookOpen,
+  },
+  {
+    title: "Fields",
+    url: "/dashboard/fields",
+    icon: Network,
+  },
+  {
+    title: "Rooms",
+    url: "/dashboard/rooms",
+    icon: LandPlot,
+  },
+  {
+    title:"Time Table",
+    url:"/dashboard/time-table",
+    icon:Calendar
+  }
+];
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { open } = useSidebar();
@@ -62,7 +67,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavMain items={data} />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser/>
+        <NavUser />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

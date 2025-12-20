@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import type { ColumnDef } from "@tanstack/react-table";
 import { z } from "zod";
@@ -9,34 +9,31 @@ import {
   updateField,
   deleteField,
 } from "@/api/field";
-import type { FieldRead, FieldCreate, FieldUpdate } from "@/api/field";
-
 import { getCourses } from "@/api/course";
+import type {
+  FieldRead,
+  FieldCreate,
+  FieldUpdate,
+} from "@/api/field";
 import type { CourseRead } from "@/api/course";
 
 import { CrudDataTable } from "@/components/reusable/CrudDataTable";
 import { CrudModal } from "@/components/reusable/CrudModal";
-import type {
-  FormFieldConfig,
-  SelectOption,
-} from "@/components/reusable/CrudModal";
+import type { FormFieldConfig } from "@/components/reusable/CrudModal";
+import { DeleteConfirmDialog } from "@/components/reusable/DeleteConfirmDialog";
 
 const fieldSchema = z.object({
-  name: z.string().min(1, "Field name is required"),
-  course_ids: z.array(z.coerce.number()).optional().default([]),
+  name: z.string().min(1, "Name is required"),
+  course_ids: z.array(z.number()).min(1, "At least one course is required"),
 });
 
-type FieldFormValues = z.infer<typeof fieldSchema>;
-
-function FieldsPage() {
+export default function FieldsPage() {
   const { changeBreadCrumb } = useOutletContext<any>();
-
   const [fields, setFields] = useState<FieldRead[]>([]);
   const [courses, setCourses] = useState<CourseRead[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingField, setEditingField] = useState<FieldRead | undefined>(
-    undefined
-  );
+  const [editingField, setEditingField] = useState<FieldRead | undefined>(undefined);
+  const [fieldToDelete, setFieldToDelete] = useState<FieldRead | null>(null);
 
   useEffect(() => {
     changeBreadCrumb("Fields");
@@ -68,38 +65,41 @@ function FieldsPage() {
   };
 
   const handleEdit = (field: FieldRead) => {
-    setEditingField(field);
+    // Map objects to IDs for the form
+    const formValues = {
+      ...field,
+      course_ids: field.courses.map(c => c.id)
+    }
+    setEditingField(formValues as any);
     setIsModalOpen(true);
   };
 
-  const handleDelete = async (field: FieldRead) => {
-    if (window.confirm(`Delete field "${field.name}"?`)) {
-      try {
-        await deleteField(field.id);
-        fetchFields();
-      } catch (error: any) {
-        console.error("Failed to delete field:", error);
-      }
+  const handleDelete = (field: FieldRead) => {
+    setFieldToDelete(field);
+  };
+
+  const confirmDelete = async () => {
+    if (!fieldToDelete) return;
+    try {
+      await deleteField(fieldToDelete.id);
+      fetchFields();
+      setFieldToDelete(null);
+    } catch (error) {
+      console.error("Failed to delete field:", error);
+      setFieldToDelete(null);
     }
   };
 
-  const handleSave = async (data: FieldFormValues) => {
+  const handleSave = async (data: FieldCreate | FieldUpdate) => {
     try {
-      const payload: FieldCreate | FieldUpdate = {
-        name: data.name,
-        user_id: 1, // à adapter avec l'user connecté
-        course_ids: data.course_ids ?? [],
-      };
-
       if (editingField) {
-        await updateField(editingField.id, payload);
+        await updateField(editingField.id, data as FieldUpdate);
       } else {
-        await createField(payload as FieldCreate);
+        await createField(data as FieldCreate);
       }
-
       fetchFields();
       setIsModalOpen(false);
-    } catch (error: any) {
+    } catch (error) {
       console.error("Failed to save field:", error);
     }
   };
@@ -110,12 +110,12 @@ function FieldsPage() {
       accessorKey: "name",
       header: "Field Name",
     },
+    {
+      id: "courses",
+      header: "Courses",
+      accessorFn: (row) => row.courses.map(c => c.name).join(", "),
+    },
   ];
-
-  const courseOptions: SelectOption[] = courses.map((course) => ({
-    value: course.id,
-    label: course.name,
-  }));
 
   const formFields: FormFieldConfig[] = [
     { name: "name", label: "Field Name", type: "text" },
@@ -123,17 +123,9 @@ function FieldsPage() {
       name: "course_ids",
       label: "Courses",
       type: "multi-select",
-      options: courseOptions,
+      options: courses.map(c => ({ label: c.name, value: c.id }))
     },
   ];
-
-  const defaultValues: Partial<FieldFormValues> | undefined = editingField
-    ? {
-        name: editingField.name,
-        course_ids:
-          editingField.courses?.map((c) => c.id) ?? [],
-      }
-    : undefined;
 
   return (
     <div>
@@ -152,10 +144,15 @@ function FieldsPage() {
         title={editingField ? "Edit Field" : "Add Field"}
         formFields={formFields}
         validationSchema={fieldSchema}
-        defaultValues={defaultValues}
+        defaultValues={editingField}
+      />
+      <DeleteConfirmDialog
+        isOpen={!!fieldToDelete}
+        onClose={() => setFieldToDelete(null)}
+        onConfirm={confirmDelete}
+        title="Delete Field"
+        description={`Are you sure you want to delete field ${fieldToDelete?.name}?`}
       />
     </div>
   );
 }
-
-export default FieldsPage;

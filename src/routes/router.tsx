@@ -12,6 +12,8 @@ import PublicRoute from "@/context/PublicRoute";
 import SignUpPage from "@/pages/SignUpPage";
 import ProfilePage from "@/pages/profile-page";
 import ResetPasswordPage from "@/pages/ResetPasswordPage";
+import TimeTablePagegit from "@/pages/dashbord/time-table-page";
+import TimeTablePage from "@/pages/dashbord/time-table-page";
 
 export const router = createBrowserRouter([
   {
@@ -40,6 +42,7 @@ export const router = createBrowserRouter([
           { path: "courses", element: <CoursesPage /> },
           { path: "fields", element: <FieldsPage /> },
           { path: "rooms", element: <RoomsPage /> },
+          { path: "time-table", element: <TimeTablePage /> },
           { path: "profile", element: <ProfilePage /> },
         ],
       },
