@@ -60,7 +60,7 @@ export default function ProfessorsPage() {
   const fetchProfessors = async () => {
     try {
       const data = await getProfessors();
-      setProfessors(data);
+      setProfessors(data.filter((p) => p.user_id === user?.id));
     } catch (error) {
       console.error("Failed to fetch professors:", error);
     }
@@ -69,7 +69,7 @@ export default function ProfessorsPage() {
   const fetchCourses = async () => {
     try {
       const data = await getCourses();
-      setCourses(data);
+      setCourses(data.filter((c) => c.user_id === user?.id));
     } catch (error) {
       console.error("Failed to fetch courses:", error);
     }

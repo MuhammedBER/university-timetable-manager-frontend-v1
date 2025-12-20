@@ -42,7 +42,7 @@ export default function RoomsPage() {
   const fetchRooms = async () => {
     try {
       const data = await getRooms();
-      setRooms(data);
+      setRooms(data.filter((r) => r.user_id === user?.id));
     } catch (error) {
       console.error("Failed to fetch rooms:", error);
     }

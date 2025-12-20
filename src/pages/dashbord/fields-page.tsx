@@ -46,7 +46,7 @@ export default function FieldsPage() {
   const fetchFields = async () => {
     try {
       const data = await getFields();
-      setFields(data);
+      setFields(data.filter((f) => f.user_id === user?.id));
     } catch (error) {
       console.error("Failed to fetch fields:", error);
     }
@@ -55,7 +55,7 @@ export default function FieldsPage() {
   const fetchCourses = async () => {
     try {
       const data = await getCourses();
-      setCourses(data);
+      setCourses(data.filter((c) => c.user_id === user?.id));
     } catch (error) {
       console.error("Failed to fetch courses:", error);
     }
