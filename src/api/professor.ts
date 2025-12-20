@@ -4,12 +4,16 @@ export interface ProfessorCreate {
   first_name: string;
   last_name: string;
   user_id: number;
+  course_ids?: number[];
+  hours_for_week: number;
 }
 
 export interface ProfessorUpdate {
   first_name?: string;
   last_name?: string;
   user_id?: number;
+  course_ids?: number[];
+  hours_for_week?: number;
 }
 
 export interface ProfessorRead {
@@ -17,6 +21,7 @@ export interface ProfessorRead {
   first_name: string;
   last_name: string;
   user_id: number;
+  hours_for_week: number;
 }
 
 export interface CourseRef {
