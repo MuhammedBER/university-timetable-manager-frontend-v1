@@ -106,8 +106,7 @@ function CoursesPage() {
       } catch (error: any) {
         console.error("Failed to delete course:", error);
         alert(
-          `Failed to delete course: ${
-            error.response?.data?.detail || error.message
+          `Failed to delete course: ${error.response?.data?.detail || error.message
           }`
         );
       }
@@ -134,8 +133,7 @@ function CoursesPage() {
       console.error("Failed to save course:", error);
       console.error("Error response:", error.response?.data);
       alert(
-        `Failed to save course: ${
-          error.response?.data?.detail || error.message
+        `Failed to save course: ${error.response?.data?.detail || error.message
         }`
       );
     }
@@ -147,16 +145,7 @@ function CoursesPage() {
       accessorKey: "name",
       header: "Course Name",
     },
-    {
-      id: "professors",
-      accessorFn: (row) =>
-        row.professors && row.professors.length > 0
-          ? row.professors
-              .map((p) => `${p.first_name} ${p.last_name}`)
-              .join(", ")
-          : "No professors",
-      header: "Professors",
-    },
+
     {
       id: "td_hours",
       accessorFn: (row) => {
@@ -181,11 +170,7 @@ function CoursesPage() {
       },
       header: "Cours Hours",
     },
-    {
-      id: "user_id",
-      accessorKey: "user_id",
-      header: "User ID",
-    },
+
   ];
 
   const formFields: FormFieldConfig[] = [

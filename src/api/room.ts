@@ -22,7 +22,7 @@ export interface RoomRead {
 }
 
 // --- API Methods ---
-const ROOMS_BASE_URL = "api/rooms";
+const ROOMS_BASE_URL = "rooms";
 
 export const createRoom = async (roomData: RoomCreate): Promise<RoomRead> => {
   const response = await axiosInstance.post<RoomRead>(ROOMS_BASE_URL, roomData);

@@ -132,10 +132,10 @@ export function CrudModal<T extends z.ZodType<any, any>>({
                         {field.options?.filter(
                           (opt) => !selectedValues.includes(opt.value)
                         ).length === 0 && (
-                          <div className="px-2 py-1.5 text-sm text-muted-foreground">
-                            All items selected
-                          </div>
-                        )}
+                            <div className="px-2 py-1.5 text-sm text-muted-foreground">
+                              All items selected
+                            </div>
+                          )}
                       </SelectContent>
                     </Select>
                     {selectedValues.length > 0 && (
@@ -151,10 +151,18 @@ export function CrudModal<T extends z.ZodType<any, any>>({
                               className="gap-1"
                             >
                               {option?.label || value}
-                              <X
-                                className="h-3 w-3 cursor-pointer"
-                                onClick={() => handleRemove(value)}
-                              />
+                              <button
+                                type="button"
+                                className="ml-1 rounded-full outline-none ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  handleRemove(value);
+                                }}
+                              >
+                                <X className="h-3 w-3" />
+                                <span className="sr-only">Remove</span>
+                              </button>
                             </Badge>
                           );
                         })}

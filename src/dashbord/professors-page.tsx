@@ -14,6 +14,8 @@ import type {
   ProfessorUpdate,
   ProfessorReadWithRelations,
 } from "@/api/professor";
+import { getCourses } from "@/api/course";
+import type { CourseRead } from "@/api/course";
 import { CrudDataTable } from "@/components/reusable/CrudDataTable";
 import { CrudModal } from "@/components/reusable/CrudModal";
 import type { FormFieldConfig } from "@/components/reusable/CrudModal";
@@ -22,11 +24,14 @@ const professorSchema = z.object({
   first_name: z.string().min(1, "First name is required"),
   last_name: z.string().min(1, "Last name is required"),
   user_id: z.number().min(1, "User ID is required"),
+  course_ids: z.array(z.number()).optional(),
+  hours_for_week: z.coerce.number().min(0, "Hours for week must be positive"),
 });
 
 export default function ProfessorsPage() {
   const { changeBreadCrumb } = useOutletContext<any>();
   const [professors, setProfessors] = useState<ProfessorReadWithRelations[]>([]);
+  const [courses, setCourses] = useState<CourseRead[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProfessor, setEditingProfessor] = useState<
     ProfessorRead | undefined
@@ -35,6 +40,7 @@ export default function ProfessorsPage() {
   useEffect(() => {
     changeBreadCrumb("Professors");
     fetchProfessors();
+    fetchCourses();
   }, [changeBreadCrumb]);
 
   const fetchProfessors = async () => {
@@ -46,13 +52,32 @@ export default function ProfessorsPage() {
     }
   };
 
+  const fetchCourses = async () => {
+    try {
+      const data = await getCourses();
+      setCourses(data);
+    } catch (error) {
+      console.error("Failed to fetch courses:", error);
+    }
+  };
+
   const handleAdd = () => {
-    setEditingProfessor(undefined);
+    setEditingProfessor({
+      first_name: "",
+      last_name: "",
+      user_id: 0,
+      course_ids: [],
+      hours_for_week: 0,
+    } as any);
     setIsModalOpen(true);
   };
 
   const handleEdit = (p: ProfessorReadWithRelations) => {
-    setEditingProfessor(p as ProfessorRead);
+    const formattedProfessor = {
+      ...p,
+      course_ids: p.courses ? p.courses.map((c) => c.id) : [],
+    };
+    setEditingProfessor(formattedProfessor as any);
     setIsModalOpen(true);
   };
 
@@ -69,7 +94,7 @@ export default function ProfessorsPage() {
 
   const handleSave = async (data: ProfessorCreate | ProfessorUpdate) => {
     try {
-      if (editingProfessor) {
+      if (editingProfessor && editingProfessor.id) {
         await updateProfessor(editingProfessor.id, data);
       } else {
         await createProfessor(data as ProfessorCreate);
@@ -97,12 +122,27 @@ export default function ProfessorsPage() {
       accessorFn: (row) => (row.courses ? row.courses.map((c) => c.name).join(", ") : ""),
       header: "Courses",
     },
+    {
+      id: "hours_for_week",
+      accessorKey: "hours_for_week",
+      header: "Hours For Week",
+    },
   ];
 
   const formFields: FormFieldConfig[] = [
     { name: "first_name", label: "First name", type: "text" },
     { name: "last_name", label: "Last name", type: "text" },
     { name: "user_id", label: "User ID", type: "number" },
+    { name: "hours_for_week", label: "Hours For Week", type: "number" },
+    {
+      name: "course_ids",
+      label: "Courses",
+      type: "multi-select",
+      options: courses.map((c) => ({
+        value: c.id,
+        label: c.name,
+      })),
+    },
   ];
 
   return (
@@ -119,7 +159,7 @@ export default function ProfessorsPage() {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onSave={handleSave}
-        title={editingProfessor ? "Edit Professor" : "Add Professor"}
+        title={editingProfessor && editingProfessor.id ? "Edit Professor" : "Add Professor"}
         formFields={formFields}
         validationSchema={professorSchema}
         defaultValues={editingProfessor}
