@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { changePassword } from "@/api/auth";
 
 /* ================= SCHEMA ================= */
 const passwordSchema = z
@@ -27,18 +28,25 @@ const passwordSchema = z
 
 type PasswordForm = z.infer<typeof passwordSchema>;
 
-/* ================= COMPONENT ================= */
 export default function SecurityTab() {
   const form = useForm<PasswordForm>({
     resolver: zodResolver(passwordSchema),
     mode:"onChange"
   });
 
-  const onSubmit = (data: PasswordForm) => {
+  const onSubmit = async (data: PasswordForm) => {
     console.log("CHANGE PASSWORD", {
       current: data.current_password,
       new: data.new_password,
     });
+    try {
+      const response = await changePassword({
+        old_password: data.current_password,
+        new_password: data.new_password,
+      });
+    } catch (error) {
+      console.error("Error changing password:", error);
+    }
   };
 
   return (

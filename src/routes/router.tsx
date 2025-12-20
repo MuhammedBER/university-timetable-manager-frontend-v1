@@ -11,6 +11,7 @@ import ProtectedRoute from "@/context/ProtectedRoute";
 import PublicRoute from "@/context/PublicRoute";
 import SignUpPage from "@/pages/SignUpPage";
 import ProfilePage from "@/pages/profile-page";
+import ResetPasswordPage from "@/pages/ResetPasswordPage";
 
 export const router = createBrowserRouter([
   {
@@ -22,6 +23,7 @@ export const router = createBrowserRouter([
     element: <PublicRoute />,
     children: [
       { path: "/login", element: <LoginPage />, errorElement: <ErrorPage /> },
+      { path: "/reset-password", element: <ResetPasswordPage />, errorElement: <ErrorPage /> },
       { path: "/sign-up", element: <SignUpPage />, errorElement: <ErrorPage /> },
     ],
   },

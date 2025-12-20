@@ -7,6 +7,7 @@ import { useAuth } from "@/context/Authcontext";
 
 export default function ProfileHeader() {
   const {user}=useAuth();
+
   return (
     <Card>
       <CardContent className="p-6">

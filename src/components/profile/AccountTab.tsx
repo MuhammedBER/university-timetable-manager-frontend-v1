@@ -1,5 +1,5 @@
 import { Trash2 } from "lucide-react";
-import { useState, useMemo } from "react";
+import { useState, useMemo, use } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -17,18 +17,19 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/context/Authcontext";
+import { deleteUser } from "@/api/auth";
 
 export default function AccountTab() {
   const [open, setOpen] = useState(false);
-  const { user } = useAuth(); // assume { firstName, lastName }
+  const { user } = useAuth();
 
-  // Only compute REQUIRED_TEXT when user exists
   const REQUIRED_TEXT = useMemo(() => {
     if (!user) return "";
     return `REMOVE ${user.last_name.toUpperCase()} ${user.first_name.toUpperCase()}`;
   }, [user]);
 
-  // Schema depends on REQUIRED_TEXT
+  const { clearAuthToken, setUser } = useAuth();
+
   const deleteSchema = useMemo(
     () =>
       z.object({
@@ -47,13 +48,18 @@ export default function AccountTab() {
 
   const form = useForm<DeleteForm>({
     resolver: zodResolver(deleteSchema),
+    mode: "onChange",
   });
 
-  const onDelete = () => {
-    console.log("DELETE ACCOUNT");
-    setOpen(false);
+  const onDelete = async () => {
+    try {
+      await deleteUser();
+      clearAuthToken();
+      setUser(null);
+      setOpen(false);
+    } catch (error) {}
   };
-
+  
   return (
     <div className="space-y-6">
       <Card>
@@ -87,7 +93,10 @@ export default function AccountTab() {
               </DialogHeader>
 
               <form
-                onSubmit={form.handleSubmit(onDelete)}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  onDelete();
+                }}
                 className="space-y-4"
               >
                 <p className="text-sm text-muted-foreground">
