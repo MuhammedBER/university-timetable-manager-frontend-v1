@@ -2,7 +2,6 @@ import axiosInstance from "../axios/axios";
 
 export interface FieldCreate {
   name: string;
-  user_id: number;
   course_ids: number[];
 }
 
@@ -14,7 +13,6 @@ export interface FieldUpdate {
 export interface FieldRead {
   id: number;
   name: string;
-  user_id: number;
   courses: { id: number; name: string }[];
 }
 

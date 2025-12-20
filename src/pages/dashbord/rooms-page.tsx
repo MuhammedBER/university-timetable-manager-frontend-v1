@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import { useAuth } from "@/context/Authcontext";
 import type { ColumnDef } from "@tanstack/react-table";
 import { z } from "zod";
 
@@ -27,7 +26,6 @@ const roomSchema = z.object({
 });
 
 export default function RoomsPage() {
-  const { user } = useAuth();
   const { changeBreadCrumb } = useOutletContext<any>();
   const [rooms, setRooms] = useState<RoomRead[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -42,7 +40,7 @@ export default function RoomsPage() {
   const fetchRooms = async () => {
     try {
       const data = await getRooms();
-      setRooms(data.filter((r) => r.user_id === user?.id));
+      setRooms(data);
     } catch (error) {
       console.error("Failed to fetch rooms:", error);
     }
@@ -79,7 +77,7 @@ export default function RoomsPage() {
       if (editingRoom) {
         await updateRoom(editingRoom.id, data as RoomUpdate);
       } else {
-        await createRoom({ ...data, user_id: user?.id } as RoomCreate);
+        await createRoom(data as RoomCreate);
       }
       fetchRooms();
       setIsModalOpen(false);

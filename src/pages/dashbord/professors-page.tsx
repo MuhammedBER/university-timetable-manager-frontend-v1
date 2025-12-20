@@ -60,7 +60,7 @@ export default function ProfessorsPage() {
   const fetchProfessors = async () => {
     try {
       const data = await getProfessors();
-      setProfessors(data.filter((p) => p.user_id === user?.id));
+      setProfessors(data);
     } catch (error) {
       console.error("Failed to fetch professors:", error);
     }
@@ -69,7 +69,7 @@ export default function ProfessorsPage() {
   const fetchCourses = async () => {
     try {
       const data = await getCourses();
-      setCourses(data.filter((c) => c.user_id === user?.id));
+      setCourses(data);
     } catch (error) {
       console.error("Failed to fetch courses:", error);
     }
@@ -113,7 +113,7 @@ export default function ProfessorsPage() {
       if (editingProfessor) {
         await updateProfessor(editingProfessor.id, data);
       } else {
-        await createProfessor({ ...data, user_id: user?.id } as ProfessorCreate);
+        await createProfessor(data as ProfessorCreate);
       }
       fetchProfessors();
       setIsModalOpen(false);

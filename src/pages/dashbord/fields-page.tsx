@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import { useAuth } from "@/context/Authcontext";
 import type { ColumnDef } from "@tanstack/react-table";
 import { z } from "zod";
 
@@ -29,7 +28,6 @@ const fieldSchema = z.object({
 });
 
 export default function FieldsPage() {
-  const { user } = useAuth();
   const { changeBreadCrumb } = useOutletContext<any>();
   const [fields, setFields] = useState<FieldRead[]>([]);
   const [courses, setCourses] = useState<CourseRead[]>([]);
@@ -46,7 +44,7 @@ export default function FieldsPage() {
   const fetchFields = async () => {
     try {
       const data = await getFields();
-      setFields(data.filter((f) => f.user_id === user?.id));
+      setFields(data);
     } catch (error) {
       console.error("Failed to fetch fields:", error);
     }
@@ -55,7 +53,7 @@ export default function FieldsPage() {
   const fetchCourses = async () => {
     try {
       const data = await getCourses();
-      setCourses(data.filter((c) => c.user_id === user?.id));
+      setCourses(data);
     } catch (error) {
       console.error("Failed to fetch courses:", error);
     }
@@ -97,7 +95,7 @@ export default function FieldsPage() {
       if (editingField) {
         await updateField(editingField.id, data as FieldUpdate);
       } else {
-        await createField({ ...data, user_id: user?.id } as FieldCreate);
+        await createField(data as FieldCreate);
       }
       fetchFields();
       setIsModalOpen(false);

@@ -1,6 +1,6 @@
 import axiosInstance from "@/axios/axios";
 
-const BASE = '/auth';
+const BASE = "/auth";
 
 export interface LoginData {
   email: string;
@@ -15,7 +15,7 @@ export interface RegisterData {
 }
 
 export interface User {
-  id: number
+  id: number;
   first_name: string;
   last_name: string;
   email: string;
@@ -31,11 +31,13 @@ export const login = async (data: LoginData): Promise<AuthResponse> => {
 };
 
 export const getUser = async (): Promise<User> => {
-  const resp = await axiosInstance.get<User>(`/api/user`);
+  const resp = await axiosInstance.get<User>(`/user`);
   return resp.data;
 };
 
-export const registerUser = async (data: RegisterData): Promise<AuthResponse> => {
+export const registerUser = async (
+  data: RegisterData
+): Promise<AuthResponse> => {
   const resp = await axiosInstance.post<AuthResponse>(`${BASE}/register`, data);
   return resp.data;
 };

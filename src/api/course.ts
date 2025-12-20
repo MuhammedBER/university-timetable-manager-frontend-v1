@@ -34,7 +34,6 @@ export interface TypeSimple {
 
 export interface CourseCreate {
   name: string;
-  user_id: number;
   professor_ids?: number[];
   // Keep the hour fields here as they are used for input, not reading nested data
   td_hours: number;
@@ -54,7 +53,6 @@ export interface CourseUpdate {
 export interface CourseRead {
   id: number;
   name: string;
-  user_id: number;
   professors: ProfessorSimple[];
   // The 'enrollments' array will now contain the corrected EnrollmentRead objects
   enrollments: EnrollmentRead[];

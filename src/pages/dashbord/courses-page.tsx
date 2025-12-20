@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import { useAuth } from "@/context/Authcontext";
 import type { ColumnDef } from "@tanstack/react-table";
 import { z } from "zod";
 
@@ -32,7 +31,6 @@ const courseSchema = z.object({
 });
 
 export default function CoursesPage() {
-  const { user } = useAuth();
   const { changeBreadCrumb } = useOutletContext<any>();
   const [courses, setCourses] = useState<CourseRead[]>([]);
   const [professors, setProfessors] = useState<ProfessorRead[]>([]);
@@ -49,7 +47,7 @@ export default function CoursesPage() {
   const fetchCourses = async () => {
     try {
       const data = await getCourses();
-      setCourses(data.filter((c) => c.user_id === user?.id));
+      setCourses(data);
     } catch (error) {
       console.error("Failed to fetch courses:", error);
     }
@@ -58,7 +56,7 @@ export default function CoursesPage() {
   const fetchProfessors = async () => {
     try {
       const data = await getProfessors();
-      setProfessors(data.filter((p) => p.user_id === user?.id));
+      setProfessors(data);
     } catch (error) {
       console.error("Failed to fetch professors:", error);
     }
@@ -103,7 +101,7 @@ export default function CoursesPage() {
       if (editingCourse) {
         await updateCourse(editingCourse.id, data as CourseUpdate);
       } else {
-        await createCourse({ ...data, user_id: user?.id } as CourseCreate);
+        await createCourse(data as CourseCreate);
       }
       fetchCourses();
       setIsModalOpen(false);

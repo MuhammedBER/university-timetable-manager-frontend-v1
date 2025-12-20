@@ -3,7 +3,6 @@ import axiosInstance from '@/axios/axios';
 export interface ProfessorCreate {
   first_name: string;
   last_name: string;
-  user_id: number;
   course_ids?: number[];
   hours_for_week: number;
 }
@@ -11,7 +10,6 @@ export interface ProfessorCreate {
 export interface ProfessorUpdate {
   first_name?: string;
   last_name?: string;
-  user_id?: number;
   course_ids?: number[];
   hours_for_week?: number;
 }
@@ -20,7 +18,6 @@ export interface ProfessorRead {
   id: number;
   first_name: string;
   last_name: string;
-  user_id: number;
   hours_for_week: number;
 }
 
