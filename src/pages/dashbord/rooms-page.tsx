@@ -1,26 +1,38 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
+import { useAuth } from "@/context/Authcontext";
 import type { ColumnDef } from "@tanstack/react-table";
 import { z } from "zod";
-import { getRooms, createRoom, updateRoom, deleteRoom } from "@/api/room";
-import type { RoomRead, RoomCreate, RoomUpdate } from "@/api/room";
+
+import {
+  getRooms,
+  createRoom,
+  updateRoom,
+  deleteRoom,
+} from "@/api/room";
+import type {
+  RoomRead,
+  RoomCreate,
+  RoomUpdate,
+} from "@/api/room";
+
 import { CrudDataTable } from "@/components/reusable/CrudDataTable";
 import { CrudModal } from "@/components/reusable/CrudModal";
 import type { FormFieldConfig } from "@/components/reusable/CrudModal";
+import { DeleteConfirmDialog } from "@/components/reusable/DeleteConfirmDialog";
 
 const roomSchema = z.object({
   num: z.number().min(1, "Room number is required"),
   room_type: z.string().min(1, "Room type is required"),
-  user_id: z.number().min(1, "User ID is required"),
 });
 
 export default function RoomsPage() {
+  const { user } = useAuth();
   const { changeBreadCrumb } = useOutletContext<any>();
   const [rooms, setRooms] = useState<RoomRead[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingRoom, setEditingRoom] = useState<RoomRead | undefined>(
-    undefined
-  );
+  const [editingRoom, setEditingRoom] = useState<RoomRead | undefined>(undefined);
+  const [roomToDelete, setRoomToDelete] = useState<RoomRead | null>(null);
 
   useEffect(() => {
     changeBreadCrumb("Rooms");
@@ -46,23 +58,28 @@ export default function RoomsPage() {
     setIsModalOpen(true);
   };
 
-  const handleDelete = async (room: RoomRead) => {
-    if (window.confirm(`Delete room ${room.num} (${room.room_type})?`)) {
-      try {
-        await deleteRoom(room.id);
-        fetchRooms();
-      } catch (error) {
-        console.error("Failed to delete room:", error);
-      }
+  const handleDelete = (room: RoomRead) => {
+    setRoomToDelete(room);
+  };
+
+  const confirmDelete = async () => {
+    if (!roomToDelete) return;
+    try {
+      await deleteRoom(roomToDelete.id);
+      fetchRooms();
+      setRoomToDelete(null);
+    } catch (error) {
+      console.error("Failed to delete room:", error);
+      setRoomToDelete(null);
     }
   };
 
   const handleSave = async (data: RoomCreate | RoomUpdate) => {
     try {
       if (editingRoom) {
-        await updateRoom(editingRoom.id, data);
+        await updateRoom(editingRoom.id, data as RoomUpdate);
       } else {
-        await createRoom(data as RoomCreate);
+        await createRoom({ ...data, user_id: user?.id } as RoomCreate);
       }
       fetchRooms();
       setIsModalOpen(false);
@@ -78,21 +95,15 @@ export default function RoomsPage() {
       header: "Room Number",
     },
     {
-      id: "type",
+      id: "room_type",
       accessorKey: "room_type",
       header: "Type",
-    },
-    {
-      id: "user_id",
-      accessorKey: "user_id",
-      header: "User ID",
     },
   ];
 
   const formFields: FormFieldConfig[] = [
     { name: "num", label: "Room Number", type: "number" },
     { name: "room_type", label: "Room Type", type: "text" },
-    { name: "user_id", label: "User ID", type: "number" },
   ];
 
   return (
@@ -113,6 +124,13 @@ export default function RoomsPage() {
         formFields={formFields}
         validationSchema={roomSchema}
         defaultValues={editingRoom}
+      />
+      <DeleteConfirmDialog
+        isOpen={!!roomToDelete}
+        onClose={() => setRoomToDelete(null)}
+        onConfirm={confirmDelete}
+        title="Delete Room"
+        description={`Are you sure you want to delete room ${roomToDelete?.num}?`}
       />
     </div>
   );

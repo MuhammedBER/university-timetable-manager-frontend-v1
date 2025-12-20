@@ -1,9 +1,9 @@
 import axiosInstance from "@/axios/axios";
 
-const BASE = '/api/auth';
+const BASE = '/auth';
 
 export interface LoginData {
-  email: string;  
+  email: string;
   password: string;
 }
 
