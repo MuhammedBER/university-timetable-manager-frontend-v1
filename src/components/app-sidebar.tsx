@@ -13,44 +13,36 @@ import {
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar";
-import logo from "@/assets/logo.png";
+import logo from "@/assets/logo2.png";
 import logo_witout_text from "@/assets/logo-witout-text.png";
 
-const data = {
-  user: {
-    name: "shadcn",
-    email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
-  },
-  navMain: [
+const data = [
     {
       title: "Home",
-      url: "/dashbord",
+      url: "/dashboard",
       icon: Home,
-      isActive: true,
     },
     {
       title: "Professor",
-      url: "/dashbord/professors",
+      url: "/dashboard/professors",
       icon: User,
     },
     {
       title: "Courses",
-      url: "/dashbord/courses",
+      url: "/dashboard/courses",
       icon: BookOpen,
     },
     {
       title: "Fields",
-      url: "/dashbord/fields",
+      url: "/dashboard/fields",
       icon: Network,
     },
     {
       title: "Rooms",
-      url: "/dashbord/rooms",
+      url: "/dashboard/rooms",
       icon: LandPlot,
     },
-  ],
-};
+  ];
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { open } = useSidebar();
@@ -67,10 +59,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </div>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={data.navMain} />
+        <NavMain items={data} />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={data.user} />
+        <NavUser/>
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>
