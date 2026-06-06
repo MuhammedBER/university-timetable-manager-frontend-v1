@@ -1,73 +1,83 @@
-# React + TypeScript + Vite
+<h1 align="center">🎓 University Timetable Manager — Frontend</h1>
+<p align="center">
+  A modern web interface for managing university timetables — professors, rooms, courses & fields.
+</p>
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+<p align="center">
+  <img src="https://img.shields.io/badge/React-20232A?style=flat&logo=react"/>
+  <img src="https://img.shields.io/badge/TailwindCSS-06B6D4?style=flat&logo=tailwindcss&logoColor=white"/>
+  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black"/>
+</p>
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## 📌 Overview
 
-## React Compiler
+The frontend for the University Timetable Manager platform. Built with **React** and **TailwindCSS**, it provides a clean and intuitive interface for managing university timetables, professors, rooms, courses and academic fields.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the ESLint configuration
+## ✨ Features
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- 📅 **Timetable View** — Visual timetable display and management
+- 👨‍🏫 **Professor Management** — Add and manage professor records
+- 🏫 **Room Management** — Manage classrooms and availability
+- 📚 **Course & Field Management** — Handle courses and academic fields
+- 🔐 **Authentication** — Secure login and profile management
+- 👑 **Admin Panel** — Admin can manage and oversee all users
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+---
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## 🛠️ Tech Stack
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| Layer | Technology |
+|---|---|
+| Framework | React |
+| Styling | TailwindCSS |
+| Language | JavaScript |
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+- Node.js >= 18
+
+### Setup
+
+```bash
+# Clone the repo
+git clone https://github.com/MuhammedBER/university-timetable-manager-frontend-v1.git
+cd university-timetable-manager-frontend-v1
+
+# Install dependencies
+npm install
+
+# Run the app
+npm start
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+---
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## 🔗 Related
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+- ⚙️ Backend: [university-timetable-manager-backend](https://github.com/MuhammedBER/university-timetable-manager-backend)
+
+---
+
+## 👥 Contributors
+
+| Name | Role | GitHub |
+|---|---|---|
+| Mohamed Berhaila | Full Stack | [@MuhammedBER](https://github.com/MuhammedBER) |
+| Mahdi Daoudi | Full Stack | [@MahdiDaoudi](https://github.com/MahdiDaoudi) |
+| Ismail | Full Stack | [@Ismail10102](https://github.com/Ismail10102) |
+| Anass Kaoukabi | Full Stack | [@anasskaoukabi](https://github.com/anasskaoukabi) |
+
+---
+
+## 👨‍💻 Lead Author
+
+**Mohamed Berhaila**
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=flat&logo=linkedin&logoColor=white)](https://linkedin.com/in/mohamed-berhaila)
+[![Portfolio](https://img.shields.io/badge/Portfolio-000000?style=flat&logo=vercel&logoColor=white)](https://berhaila.com)
