@@ -5,15 +5,15 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/React-20232A?style=flat&logo=react"/>
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white"/>
   <img src="https://img.shields.io/badge/TailwindCSS-06B6D4?style=flat&logo=tailwindcss&logoColor=white"/>
-  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black"/>
 </p>
 
 ---
 
 ## 📌 Overview
 
-The frontend for the University Timetable Manager platform. Built with **React** and **TailwindCSS**, it provides a clean and intuitive interface for managing university timetables, professors, rooms, courses and academic fields.
+The frontend for the University Timetable Manager platform. Built with **React**, **TypeScript** and **TailwindCSS**, it provides a clean and intuitive interface for managing university timetables, professors, rooms, courses and academic fields.
 
 ---
 
@@ -33,8 +33,8 @@ The frontend for the University Timetable Manager platform. Built with **React**
 | Layer | Technology |
 |---|---|
 | Framework | React |
+| Language | TypeScript |
 | Styling | TailwindCSS |
-| Language | JavaScript |
 
 ---
 
